@@ -2305,7 +2305,7 @@ function generateOrderCode(nick){
 }
 /* ===== ОЧЕРЕДЬ ВЫДАЧИ (Supabase): заказ уходит на сервер ===== */
 /* url: https://XXXX.supabase.co · key: anon public key (НЕ service key!) */
-var DELIVERY_CFG={url:'',key:''};
+var DELIVERY_CFG={url:'https://xtflxuffuccrcdhzajsn.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh0Zmx4dWZmdWNjcmNkaHphanNuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NTY2MDUsImV4cCI6MjExMTUzMjYwNX0.IF2QXrZ1cOTRaLvy1c_vgmQBtyZkST3HFgjE4kf3uOQ'};
 function pushOrderToQueue(order,nick){
   try{
     if(!DELIVERY_CFG.url||!DELIVERY_CFG.key)return;

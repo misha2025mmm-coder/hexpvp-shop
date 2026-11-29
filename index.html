@@ -2303,6 +2303,16 @@ function generateOrderCode(nick){
   var base=String(nick||'player').toLowerCase().replace(/[^a-z0-9_]/g,'')||'player';
   return '#'+base+'-'+s;
 }
+/* ===== ОЧЕРЕДЬ ВЫДАЧИ (Supabase): заказ уходит на сервер ===== */
+/* url: https://XXXX.supabase.co · key: anon public key (НЕ service key!) */
+var DELIVERY_CFG={url:'',key:''};
+function pushOrderToQueue(order,nick){
+  try{
+    if(!DELIVERY_CFG.url||!DELIVERY_CFG.key)return;
+    var payload={id:order.id,num:order.num,code:order.code,nick:nick,email:order.email||null,server:state.server,total:order.total,status:'pending',items:(order.items||[]).map(c=>({pid:c.id,name:c.name,qty:c.qty||1,price:c.price||0,duration:c.duration||null,durationLabel:c.durationLabel||null}))};
+    fetch(DELIVERY_CFG.url+'/rest/v1/orders',{method:'POST',headers:{'Content-Type':'application/json','apikey':DELIVERY_CFG.key,'Authorization':'Bearer '+DELIVERY_CFG.key},body:JSON.stringify(payload)}).catch(function(){});
+  }catch(e){}
+}
 function submitPayment(){
   var totalTxt=$('#pTotal').textContent.replace(/[^\d]/g,'');
   var total=parseInt(totalTxt)||0;
@@ -2323,6 +2333,7 @@ function submitPayment(){
   var orderNum=generateOrderNum();
   var orderCode=generateOrderCode(nick);
   var order={id:'ord_'+Date.now(),num:orderNum,code:orderCode,date:new Date().toISOString(),nick:nick,email:email||null,items:state.cart.map(c=>Object.assign({},c)),total:total,method:state.payMethod};
+  pushOrderToQueue(order,nick);
   state.history.unshift(order);
   sv('hexpvp_history',state.history);
   /* 👑 счётчик награды: +1 покупка; если использовали -90% — сброс и порог +10 */
@@ -2345,7 +2356,7 @@ function submitPayment(){
     '<button class="order-copy" id="orderCopy">📋 Скопировать номер</button></div>'+
     (email?'<div style="font-size:12px;margin-top:8px">📧 Чек будет отправлен на <b>'+esc(email)+'</b></div>':'')+
     (usedLoyalty?'<div style="font-size:12px;margin-top:8px;color:var(--gold)">👑 Скидка -90% использована · следующая награда — через '+loy.threshold+' покупок</div>':'')+
-    '<small style="color:var(--muted)">Сохраните номер — по нему поддержка найдёт заказ. Товары будут выданы в течение 5 минут</small>';
+    '<small style="color:var(--muted)">Сохраните номер — по нему поддержка найдёт заказ. Выдача на сервере — после подтверждения оплаты, обычно до 5 минут</small>';
   $('#mOK').classList.add('on');
   var cp=$('#orderCopy');
   if(cp)cp.addEventListener('click',function(){
